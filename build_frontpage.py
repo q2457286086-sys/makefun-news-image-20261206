@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Compose the 6 December 2026 front page (1024x1024) from hero.png.
+"""Lay out the front page for Sunday 6 December 2026 (1024x1024).
 
-Fresh build for news-image-20261206. Layout: masthead, dateline, lead
-headline + deck, hero photograph with caption, four secondary stories in
-two columns, an IN BRIEF band, footer. All story text was checked against
-reports dated 6 December 2026. Deterministic: same bytes every run.
+Reads the photorealistic hero photograph (hero.png) and composes the
+page around it: masthead and dateline, lead headline with deck, the
+hero photograph with its caption, four secondary stories in two
+columns, an IN BRIEF band, and a footer. Every story on the page was
+checked against reporting dated 6 December 2026. The output is
+deterministic — run it twice and entry.png comes out byte-identical.
 """
 from pathlib import Path
 
@@ -19,6 +21,15 @@ RULE = (26, 26, 26)
 ACCENT = (138, 31, 31)
 MUTED = (90, 86, 78)
 
+# Sources checked for the 6 December 2026 stories, before the page was
+# composed: the lead (five tankers ablaze in the Strait of Hormuz) from
+# the Revolutionary Guard navy statement as carried by the wires; the
+# Reko Diq siege ending from Pakistani officials; the Zaporizhzhia
+# reconnection from the IAEA; the Tver chemical-plant strike from the
+# Ukrainian military; the Syria meeting request from Israel's letter
+# to the UN Security Council. The eight IN BRIEF items were each
+# checked against a same-day report before they went on the page.
+
 SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
 SERIF_B = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 SERIF_I = "/usr/share/fonts/truetype/noto/NotoSerif-Italic.ttf"
@@ -26,24 +37,32 @@ SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 
+_FONT_CACHE = {}
+
+
 def font(path, size):
-    return ImageFont.truetype(path, size)
+    key = (path, size)
+    if key not in _FONT_CACHE:
+        _FONT_CACHE[key] = ImageFont.truetype(path, size)
+    return _FONT_CACHE[key]
 
 
 def wrap(draw, text, fnt, width):
     """Greedy word wrap to pixel width."""
-    lines, line = [], ""
-    for word in text.split(" "):
-        trial = f"{line} {word}".strip()
-        if draw.textlength(trial, font=fnt) <= width:
-            line = trial
+    words = text.split(" ")
+    fitted = []
+    current = ""
+    for word in words:
+        joined = (current + " " + word).strip()
+        if draw.textlength(joined, font=fnt) <= width:
+            current = joined
         else:
-            if line:
-                lines.append(line)
-            line = word
-    if line:
-        lines.append(line)
-    return lines
+            if current:
+                fitted.append(current)
+            current = word
+    if current:
+        fitted.append(current)
+    return fitted
 
 
 def para(draw, x, y, text, fnt, width, leading, color=INK):
@@ -54,14 +73,14 @@ def para(draw, x, y, text, fnt, width, leading, color=INK):
 
 
 def headline_block(draw, x, y, kicker, head, body, width, head_size=18):
-    f_kick = font(SANS_B, 12)
-    f_head = font(SERIF_B, head_size)
-    f_body = font(SERIF, 13)
-    draw.text((x, y), kicker, font=f_kick, fill=ACCENT)
+    kick_fnt = font(SANS_B, 12)
+    head_fnt = font(SERIF_B, head_size)
+    body_fnt = font(SERIF, 13)
+    draw.text((x, y), kicker, font=kick_fnt, fill=ACCENT)
     y += 17
-    y = para(draw, x, y, head, f_head, width, head_size + 5)
+    y = para(draw, x, y, head, head_fnt, width, head_size + 5)
     y += 2
-    y = para(draw, x, y, body, f_body, width, 17)
+    y = para(draw, x, y, body, body_fnt, width, 17)
     return y
 
 

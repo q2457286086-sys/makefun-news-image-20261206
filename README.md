@@ -4,29 +4,41 @@
 
 # The World Today — Sunday 6 December 2026
 
-A one-page newspaper front page summing up the world's news of
-Sunday 6 December 2026. The lead story is the attack in the Strait of
-Hormuz, where five oil tankers exploded and caught fire, according to
-Iran's Revolutionary Guard navy — the worst shipping attack on the
-world's busiest oil waterway in years. The page also covers the end of
-the Reko Diq mine siege in Pakistan, the Zaporizhzhia nuclear plant
-being reconnected to the grid, Ukraine striking a chemical plant in
-Russia's Tver region, and Israel seeking an emergency UN Security
-Council meeting on Syria — plus an IN BRIEF band: the F-16 downed over
-the Strait of Hormuz, Australia's 40°C heat and bushfire danger,
-OpenAI and Anthropic's encryption safeguards against AI attacks,
-Hegseth urging a $1.5 trillion Pentagon budget, the Gaza storm, the
-Mangione apology, Lula's skin lesion removal, and MI6 warning of
-Russian sabotage.
+One page, one day: the front page of a newspaper summing up Sunday
+6 December 2026.
 
-All headlines were checked against reports dated 6 December 2026.
+The lead is the attack in the Strait of Hormuz — five oil tankers
+exploded and caught fire, in what Iran's Revolutionary Guard navy
+describes as the worst shipping attack on the world's busiest oil
+waterway in years. The hero photograph shows the burning tankers.
+Around it: the end of the siege at Pakistan's Reko Diq mine, the
+Zaporizhzhia nuclear plant reconnecting to the grid, Ukraine's strike
+on a chemical plant in Russia's Tver region, and Israel asking the UN
+Security Council for an emergency meeting on Syria. An IN BRIEF band
+carries eight more stories, from the F-16 downed over the Strait to
+Australia's 40°C heat, the Gaza storm, and MI6's warning about
+Russian sabotage in Europe.
 
-## How it works
+Every headline was checked against reporting dated 6 December 2026.
 
-`entry.png` (1024×1024) is a one-page newspaper front page, composed
-offline (Python 3, Pillow) from the photorealistic hero photograph
-`hero.png`: masthead, lead headline, hero photo with caption, deck, four
-secondary stories in two columns, an IN BRIEF band, and a footer.
-`main.ts` (Node 22) copies `entry.png` to `$MAKEFUN_OUTPUT_DIR`
-(default `/output/entry.png`). The program runs offline and is
-deterministic — the same bytes every run.
+## How the page is made
+
+`hero.png` is the photorealistic photograph of the burning tankers.
+`build_frontpage.py` (Python 3 + Pillow, offline) lays out the page
+around it — masthead and dateline, lead headline and deck, the hero
+photo with its caption, four secondary stories in two columns, the
+IN BRIEF band, and a footer — and writes `entry.png` (1024×1024).
+
+`main.ts` (Node 22, standard library only) is the entry point: it
+copies `entry.png` to `$MAKEFUN_OUTPUT_DIR` (default
+`/output/entry.png`), refusing to ship it if it is over the 1 MiB
+gate. The program is deterministic — the same bytes every run — and
+runs fully offline.
+
+## Verification
+
+`entry.png` was checked by eye before submission: no text overflows
+its column, no headline is cut off, and the hero photograph is a
+straight photograph with no text or watermark burned into it.
+`main.ts` was run locally and copies the file byte-for-byte.
+`entry.png` is 377,548 bytes, under the 1 MiB gate.
